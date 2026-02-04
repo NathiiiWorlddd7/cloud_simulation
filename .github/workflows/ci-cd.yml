@@ -1,0 +1,36 @@
+name: Bank Cloud CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: "3.10"
+
+    - name: Install dependencies
+      run: |
+        pip install fastapi uvicorn pymongo boto3
+
+    - name: Run basic test
+      run: |
+        python -c "import fastapi; print('FastAPI OK')"
+
+    - name: Terraform Init
+      run: |
+        cd terraform
+        terraform init
+
+    - name: Terraform Validate
+      run: |
+        cd terraform
+        terraform validate
